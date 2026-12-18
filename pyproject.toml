@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "konna-embed"
+version = "0.1.0"
+description = "Kanikonna — tiny bidirectional hybrid embedding model family"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Kanikonna project" }]
+dependencies = []
+
+[project.optional-dependencies]
+train = ["torch>=2.1"]
+dev = ["pytest>=8", "torch>=2.1"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
