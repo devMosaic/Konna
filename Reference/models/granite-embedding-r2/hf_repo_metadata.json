@@ -1,0 +1,75 @@
+{
+  "id": "ibm-granite/granite-embedding-english-r2",
+  "author": "ibm-granite",
+  "createdAt": "2025-07-17T20:41:33.000Z",
+  "lastModified": "2026-01-06T17:45:03.000Z",
+  "gated": false,
+  "downloads": 54626,
+  "likes": 95,
+  "tags": [
+    "sentence-transformers",
+    "pytorch",
+    "safetensors",
+    "modernbert",
+    "feature-extraction",
+    "granite",
+    "embeddings",
+    "transformers",
+    "mteb",
+    "en",
+    "arxiv:2508.21085",
+    "license:apache-2.0",
+    "text-embeddings-inference",
+    "endpoints_compatible",
+    "deploy:azure",
+    "region:us"
+  ],
+  "pipeline_tag": "feature-extraction",
+  "library_name": "sentence-transformers",
+  "cardData": {
+    "language": [
+      "en"
+    ],
+    "library_name": "sentence-transformers",
+    "license": "apache-2.0",
+    "pipeline_tag": "feature-extraction",
+    "tags": [
+      "granite",
+      "embeddings",
+      "transformers",
+      "mteb"
+    ]
+  },
+  "safetensors": {
+    "parameters": {
+      "BF16": 149014272
+    },
+    "total": 149014272
+  },
+  "config": {
+    "architectures": [
+      "ModernBertModel"
+    ],
+    "model_type": "modernbert",
+    "tokenizer_config": {
+      "cls_token": "[CLS]",
+      "mask_token": "[MASK]",
+      "pad_token": "[PAD]",
+      "sep_token": "[SEP]",
+      "unk_token": "[UNK]"
+    }
+  },
+  "all_files": [
+    ".gitattributes",
+    "1_Pooling/config.json",
+    "README.md",
+    "config.json",
+    "model.safetensors",
+    "modules.json",
+    "pytorch_model.bin",
+    "sentence_bert_config.json",
+    "special_tokens_map.json",
+    "tokenizer.json",
+    "tokenizer_config.json"
+  ]
+}

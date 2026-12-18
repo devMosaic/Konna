@@ -1,0 +1,95 @@
+{
+  "id": "BAAI/bge-m3",
+  "author": "BAAI",
+  "createdAt": "2024-01-27T17:07:29.000Z",
+  "lastModified": "2024-07-03T14:50:10.000Z",
+  "gated": false,
+  "downloads": 37661310,
+  "likes": 3670,
+  "tags": [
+    "sentence-transformers",
+    "pytorch",
+    "onnx",
+    "xlm-roberta",
+    "feature-extraction",
+    "sentence-similarity",
+    "arxiv:2402.03216",
+    "arxiv:2004.04906",
+    "arxiv:2106.14807",
+    "arxiv:2107.05720",
+    "arxiv:2004.12832",
+    "license:mit",
+    "eval-results",
+    "text-embeddings-inference",
+    "endpoints_compatible",
+    "deploy:sagemaker",
+    "deploy:azure",
+    "region:us"
+  ],
+  "pipeline_tag": "sentence-similarity",
+  "library_name": "sentence-transformers",
+  "cardData": {
+    "pipeline_tag": "sentence-similarity",
+    "tags": [
+      "sentence-transformers",
+      "feature-extraction",
+      "sentence-similarity"
+    ],
+    "license": "mit"
+  },
+  "safetensors": {},
+  "config": {
+    "architectures": [
+      "XLMRobertaModel"
+    ],
+    "model_type": "xlm-roberta",
+    "tokenizer_config": {
+      "bos_token": "<s>",
+      "eos_token": "</s>",
+      "unk_token": "<unk>",
+      "sep_token": "</s>",
+      "pad_token": "<pad>",
+      "cls_token": "<s>",
+      "mask_token": {
+        "__type": "AddedToken",
+        "content": "<mask>",
+        "lstrip": true,
+        "normalized": true,
+        "rstrip": false,
+        "single_word": false
+      }
+    }
+  },
+  "all_files": [
+    ".gitattributes",
+    "1_Pooling/config.json",
+    "README.md",
+    "colbert_linear.pt",
+    "config.json",
+    "config_sentence_transformers.json",
+    "imgs/.DS_Store",
+    "imgs/bm25.jpg",
+    "imgs/long.jpg",
+    "imgs/miracl.jpg",
+    "imgs/mkqa.jpg",
+    "imgs/nqa.jpg",
+    "imgs/others.webp",
+    "long.jpg",
+    "modules.json",
+    "onnx/Constant_7_attr__value",
+    "onnx/config.json",
+    "onnx/model.onnx",
+    "onnx/model.onnx_data",
+    "onnx/sentencepiece.bpe.model",
+    "onnx/special_tokens_map.json",
+    "onnx/tokenizer.json",
+    "onnx/tokenizer_config.json",
+    "pytorch_model.bin",
+    "sentence_bert_config.json",
+    "sentencepiece.bpe.model",
+    "sparse_linear.pt",
+    "special_tokens_map.json",
+    "tokenizer.json",
+    "tokenizer_config.json"
+  ]
+}

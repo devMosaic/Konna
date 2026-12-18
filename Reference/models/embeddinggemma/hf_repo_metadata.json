@@ -1,0 +1,78 @@
+{
+  "id": "google/embeddinggemma-300m",
+  "author": "google",
+  "createdAt": "2025-07-17T19:53:55.000Z",
+  "lastModified": "2025-09-25T15:11:17.000Z",
+  "gated": "manual",
+  "downloads": 988917,
+  "likes": 2119,
+  "tags": [
+    "sentence-transformers",
+    "safetensors",
+    "gemma3_text",
+    "sentence-similarity",
+    "feature-extraction",
+    "text-embeddings-inference",
+    "arxiv:2509.20354",
+    "license:gemma",
+    "eval-results",
+    "endpoints_compatible",
+    "region:us"
+  ],
+  "pipeline_tag": "sentence-similarity",
+  "library_name": "sentence-transformers",
+  "cardData": {
+    "license": "gemma",
+    "pipeline_tag": "sentence-similarity",
+    "library_name": "sentence-transformers",
+    "tags": [
+      "sentence-transformers",
+      "sentence-similarity",
+      "feature-extraction",
+      "text-embeddings-inference"
+    ],
+    "extra_gated_heading": "Access EmbeddingGemma on Hugging Face",
+    "extra_gated_prompt": "To access EmbeddingGemma on Hugging Face, you\u2019re required to review and agree to Google\u2019s usage license. To do this, please ensure you\u2019re logged in to Hugging Face and click below. Requests are processed immediately.",
+    "extra_gated_button_content": "Acknowledge license"
+  },
+  "safetensors": {
+    "parameters": {
+      "F32": 302863104
+    },
+    "total": 302863104
+  },
+  "config": {
+    "architectures": [
+      "Gemma3TextModel"
+    ],
+    "model_type": "gemma3_text",
+    "tokenizer_config": {
+      "use_default_system_prompt": false,
+      "bos_token": "<bos>",
+      "eos_token": "<eos>",
+      "unk_token": "<unk>",
+      "pad_token": "<pad>"
+    }
+  },
+  "all_files": [
+    ".gitattributes",
+    "1_Pooling/config.json",
+    "2_Dense/config.json",
+    "2_Dense/model.safetensors",
+    "3_Dense/config.json",
+    "3_Dense/model.safetensors",
+    "README.md",
+    "added_tokens.json",
+    "config.json",
+    "config_sentence_transformers.json",
+    "generation_config.json",
+    "model.safetensors",
+    "modules.json",
+    "notebook.ipynb",
+    "sentence_bert_config.json",
+    "special_tokens_map.json",
+    "tokenizer.json",
+    "tokenizer.model",
+    "tokenizer_config.json"
+  ]
+}

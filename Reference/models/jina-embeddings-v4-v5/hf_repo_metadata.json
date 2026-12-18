@@ -1,0 +1,104 @@
+{
+  "id": "jinaai/jina-embeddings-v4",
+  "author": "jinaai",
+  "createdAt": "2025-05-07T12:19:26.000Z",
+  "lastModified": "2026-04-08T14:29:59.000Z",
+  "gated": false,
+  "downloads": 180346,
+  "likes": 546,
+  "tags": [
+    "transformers",
+    "safetensors",
+    "feature-extraction",
+    "vidore",
+    "colpali",
+    "multimodal-embedding",
+    "multilingual-embedding",
+    "Text-to-Visual Document (T\u2192VD) retrieval",
+    "sentence-similarity",
+    "mteb",
+    "sentence-transformers",
+    "vllm",
+    "visual-document-retrieval",
+    "custom_code",
+    "multilingual",
+    "arxiv:2506.18902",
+    "region:eu"
+  ],
+  "pipeline_tag": "visual-document-retrieval",
+  "library_name": "transformers",
+  "cardData": {
+    "tags": [
+      "vidore",
+      "colpali",
+      "multimodal-embedding",
+      "multilingual-embedding",
+      "Text-to-Visual Document (T\u2192VD) retrieval",
+      "feature-extraction",
+      "sentence-similarity",
+      "mteb",
+      "sentence-transformers",
+      "vllm"
+    ],
+    "language": [
+      "multilingual"
+    ],
+    "inference": false,
+    "library_name": "transformers",
+    "pipeline_tag": "visual-document-retrieval"
+  },
+  "safetensors": {
+    "parameters": {
+      "BF16": 3754885248
+    },
+    "total": 3754885248
+  },
+  "config": {
+    "architectures": [
+      "JinaEmbeddingsV4Model"
+    ],
+    "auto_map": {
+      "AutoConfig": "configuration_jina_embeddings_v4.JinaEmbeddingsV4Config",
+      "AutoModel": "modeling_jina_embeddings_v4.JinaEmbeddingsV4Model"
+    },
+    "tokenizer_config": {
+      "bos_token": null,
+      "eos_token": "<|im_end|>",
+      "unk_token": null,
+      "pad_token": "<|endoftext|>",
+      "chat_template": "{%- if tools %}\n    {{- '<|im_start|>system\\n' }}\n    {%- if messages[0]['role'] == 'system' %}\n        {{- messages[0]['content'] }}\n    {%- else %}\n        {{- 'You are a helpful assistant.' }}\n    {%- endif %}\n    {{- \"\\n\\n# Tools\\n\\nYou may call one or more functions to assist with the user query.\\n\\nYou are provided with function signatures within <tools></tools> XML tags:\\n<tools>\" }}\n    {%- for tool in tools %}\n        {{- \"\\n\" }}\n        {{- tool | tojson }}\n    {%- endfor %}\n    {{- \"\\n</tools>\\n\\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\\n<tool_call>\\n{\\\"name\\\": <function-name>, \\\"arguments\\\": <args-json-object>}\\n</tool_call><|im_end|>\\n\" }}\n{%- else %}\n    {%- if messages[0]['role'] == 'system' %}\n        {{- '<|im_start|>system\\n' + messages[0]['content'] + '<|im_end|>\\n' }}\n    {%- else %}\n        {{- '<|im_start|>system\\nYou are a helpful assistant.<|im_end|>\\n' }}\n    {%- endif %}\n{%- endif %}\n{%- for message in messages %}\n    {%- if (message.role == \"user\") or (message.role == \"system\" and not loop.first) or (message.role == \"assistant\" and not message.tool_calls) %}\n        {{- '<|im_start|>' + message.role + '\\n' + message.content + '<|im_end|>' + '\\n' }}\n    {%- elif message.role == \"assistant\" %}\n        {{- '<|im_start|>' + message.role }}\n        {%- if message.content %}\n            {{- '\\n' + message.content }}\n        {%- endif %}\n        {%- for tool_call in message.tool_calls %}\n            {%- if tool_call.function is defined %}\n                {%- set tool_call = tool_call.function %}\n            {%- endif %}\n            {{- '\\n<tool_call>\\n{\"name\": \"' }}\n            {{- tool_call.name }}\n            {{- '\", \"arguments\": ' }}\n            {{- tool_call.arguments | tojson }}\n            {{- '}\\n</tool_call>' }}\n        {%- endfor %}\n        {{- '<|im_end|>\\n' }}\n    {%- elif message.role == \"tool\" %}\n        {%- if (loop.index0 == 0) or (messages[loop.index0 - 1].role != \"tool\") %}\n            {{- '<|im_start|>user' }}\n        {%- endif %}\n        {{- '\\n<tool_response>\\n' }}\n        {{- message.content }}\n        {{- '\\n</tool_response>' }}\n        {%- if loop.last or (messages[loop.index0 + 1].role != \"tool\") %}\n            {{- '<|im_end|>\\n' }}\n        {%- endif %}\n    {%- endif %}\n{%- endfor %}\n{%- if add_generation_prompt %}\n    {{- '<|im_start|>assistant\\n' }}\n{%- endif %}\n"
+    },
+    "processor_config": {
+      "chat_template": "{% set image_count = namespace(value=0) %}{% set video_count = namespace(value=0) %}{% for message in messages %}{% if loop.first and message['role'] != 'system' %}<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n{% endif %}<|im_start|>{{ message['role'] }}\n{% if message['content'] is string %}{{ message['content'] }}<|im_end|>\n{% else %}{% for content in message['content'] %}{% if content['type'] == 'image' or 'image' in content or 'image_url' in content %}{% set image_count.value = image_count.value + 1 %}{% if add_vision_id %}Picture {{ image_count.value }}: {% endif %}<|vision_start|><|image_pad|><|vision_end|>{% elif content['type'] == 'video' or 'video' in content %}{% set video_count.value = video_count.value + 1 %}{% if add_vision_id %}Video {{ video_count.value }}: {% endif %}<|vision_start|><|video_pad|><|vision_end|>{% elif 'text' in content %}{{ content['text'] }}{% endif %}{% endfor %}<|im_end|>\n{% endif %}{% endfor %}{% if add_generation_prompt %}<|im_start|>assistant\n{% endif %}"
+    }
+  },
+  "all_files": [
+    ".gitattributes",
+    ".gitignore",
+    "LICENSE",
+    "README.md",
+    "adapters/adapter_config.json",
+    "adapters/adapter_model.safetensors",
+    "added_tokens.json",
+    "chat_template.json",
+    "config.json",
+    "config_sentence_transformers.json",
+    "configuration_jina_embeddings_v4.py",
+    "custom_lora_module.py",
+    "custom_st.py",
+    "generation_config.json",
+    "merges.txt",
+    "model-00001-of-00002.safetensors",
+    "model-00002-of-00002.safetensors",
+    "model.safetensors.index.json",
+    "modeling_jina_embeddings_v4.py",
+    "modules.json",
+    "preprocessor_config.json",
+    "qwen2_5_vl.py",
+    "results.json",
+    "special_tokens_map.json",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "vocab.json"
+  ]
+}

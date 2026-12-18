@@ -1,0 +1,93 @@
+{
+  "id": "google/embeddinggemma-2",
+  "author": "google",
+  "createdAt": "2026-09-14T14:53:42.000Z",
+  "lastModified": "2026-10-28T07:19:46.000Z",
+  "gated": false,
+  "downloads": 362417,
+  "likes": 3312,
+  "tags": [
+    "transformers",
+    "safetensors",
+    "embedding_gemma2",
+    "feature-extraction",
+    "embedding",
+    "sentence-transformers",
+    "multimodal-embedding",
+    "multimodal",
+    "vision",
+    "audio",
+    "video",
+    "image-feature-extraction",
+    "audio-feature-extraction",
+    "video-feature-extraction",
+    "sentence-similarity",
+    "multilingual",
+    "arxiv:2610.37364",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "deploy:sagemaker",
+    "region:us"
+  ],
+  "pipeline_tag": "feature-extraction",
+  "library_name": "transformers",
+  "cardData": {
+    "license": "apache-2.0",
+    "pipeline_tag": "feature-extraction",
+    "tags": [
+      "embedding",
+      "feature-extraction",
+      "sentence-transformers",
+      "multimodal-embedding",
+      "multimodal",
+      "vision",
+      "audio",
+      "video",
+      "image-feature-extraction",
+      "audio-feature-extraction",
+      "video-feature-extraction",
+      "sentence-similarity"
+    ],
+    "language": [
+      "multilingual"
+    ],
+    "library_name": "transformers"
+  },
+  "safetensors": {
+    "parameters": {
+      "BF16": 744371512
+    },
+    "total": 744371512
+  },
+  "config": {
+    "architectures": [
+      "EmbeddingGemma2Model"
+    ],
+    "model_type": "embedding_gemma2",
+    "tokenizer_config": {
+      "bos_token": "<bos>",
+      "eos_token": "<eos>",
+      "unk_token": "<unk>",
+      "pad_token": "<pad>",
+      "mask_token": "<mask>"
+    },
+    "chat_template_jinja": "{%- for msg in messages if msg.get('role') == 'system' -%}{%- if msg.get('content') is string -%}{{ msg['content'] }}{%- else -%}{%- for item in msg['content'] if item.get('type') == 'text' -%}{{ item['text'] }}{%- endfor -%}{%- endif -%}{%- endfor -%}{%- for msg in messages if msg.get('role') != 'system' -%}{%- if msg.get('content') is string -%}{{ msg['content'] }}{%- else -%}{%- set existing_text = msg['content'] | selectattr('type', 'equalto', 'text') | map(attribute='text') | join -%}{%- set has_manual_placeholders = ('<|image|>' in existing_text) or ('<|video|>' in existing_text) or ('<|audio|>' in existing_text) -%}{%- for item in msg['content'] -%}{%- if item.get('type') == 'text' -%}{{ item['text'] }}{%- elif not has_manual_placeholders and item.get('type') == 'image' -%}<|image|>{%- elif not has_manual_placeholders and item.get('type') == 'video' -%}<|video|>{%- elif not has_manual_placeholders and item.get('type') == 'audio' -%}<|audio|>{%- endif -%}{%- endfor -%}{%- endif -%}{%- endfor -%}"
+  },
+  "all_files": [
+    ".gitattributes",
+    "1_Pooling/config.json",
+    "2_Normalize/config.json",
+    "README.md",
+    "chat_template.jinja",
+    "config.json",
+    "config_sentence_transformers.json",
+    "model.safetensors",
+    "modules.json",
+    "preprocessor_config.json",
+    "processor_config.json",
+    "sentence_bert_config.json",
+    "tokenizer.json",
+    "tokenizer.model",
+    "tokenizer_config.json"
+  ]
+}

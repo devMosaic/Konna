@@ -1,0 +1,14 @@
+{
+  "__version__": {
+    "sentence_transformers": "2.7.0",
+    "transformers": "4.39.3",
+    "pytorch": "2.1.0+cu121"
+  },
+  "prompts": {
+    "web_search_query": "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery: ",
+    "sts_query": "Instruct: Retrieve semantically similar text.\nQuery: ",
+    "summarization_query": "Instruct: Given a news summary, retrieve other semantically similar summaries\nQuery: ",
+    "bitext_query": "Instruct: Retrieve parallel sentences.\nQuery: "
+  },
+  "default_prompt_name": null
+}

@@ -1,0 +1,87 @@
+{
+  "id": "jinaai/jina-embeddings-v5-text-nano",
+  "author": "jinaai",
+  "createdAt": "2026-01-22T09:42:12.000Z",
+  "lastModified": "2026-04-15T09:15:08.000Z",
+  "gated": false,
+  "downloads": 73031,
+  "likes": 107,
+  "tags": [
+    "transformers",
+    "safetensors",
+    "jina_embeddings_v5",
+    "feature-extraction",
+    "mteb",
+    "sentence-transformers",
+    "custom_code",
+    "multilingual",
+    "arxiv:2602.15547",
+    "base_model:EuroBERT/EuroBERT-210m",
+    "base_model:finetune:EuroBERT/EuroBERT-210m",
+    "license:cc-by-nc-4.0",
+    "region:eu"
+  ],
+  "pipeline_tag": "feature-extraction",
+  "library_name": "transformers",
+  "cardData": {
+    "license": "cc-by-nc-4.0",
+    "language": [
+      "multilingual"
+    ],
+    "base_model": [
+      "EuroBERT/EuroBERT-210m"
+    ],
+    "tags": [
+      "feature-extraction",
+      "mteb",
+      "sentence-transformers"
+    ],
+    "library_name": "transformers"
+  },
+  "safetensors": {
+    "parameters": {
+      "BF16": 211766016
+    },
+    "total": 211766016
+  },
+  "config": {
+    "architectures": [
+      "JinaEmbeddingsV5Model"
+    ],
+    "auto_map": {
+      "AutoConfig": "configuration_jina_embeddings_v5.JinaEmbeddingsV5Config",
+      "AutoModel": "modeling_jina_embeddings_v5.JinaEmbeddingsV5Model"
+    },
+    "model_type": "jina_embeddings_v5",
+    "tokenizer_config": {
+      "bos_token": "<|begin_of_text|>",
+      "eos_token": "<|end_of_text|>",
+      "pad_token": "<|pad|>",
+      "mask_token": "<|mask|>"
+    }
+  },
+  "all_files": [
+    ".gitattributes",
+    "README.md",
+    "adapters/classification/adapter_config.json",
+    "adapters/classification/adapter_model.safetensors",
+    "adapters/clustering/adapter_config.json",
+    "adapters/clustering/adapter_model.safetensors",
+    "adapters/retrieval/adapter_config.json",
+    "adapters/retrieval/adapter_model.safetensors",
+    "adapters/text-matching/adapter_config.json",
+    "adapters/text-matching/adapter_model.safetensors",
+    "config.json",
+    "config_sentence_transformers.json",
+    "configuration_eurobert.py",
+    "configuration_jina_embeddings_v5.py",
+    "custom_st.py",
+    "model.safetensors",
+    "modeling_eurobert.py",
+    "modeling_jina_embeddings_v5.py",
+    "modules.json",
+    "special_tokens_map.json",
+    "tokenizer.json",
+    "tokenizer_config.json"
+  ]
+}

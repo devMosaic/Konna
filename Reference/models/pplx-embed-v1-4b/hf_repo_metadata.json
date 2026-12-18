@@ -1,0 +1,92 @@
+{
+  "id": "perplexity-ai/pplx-embed-v1-4b",
+  "author": "perplexity-ai",
+  "createdAt": "2026-01-20T13:15:23.000Z",
+  "lastModified": "2026-06-02T12:28:13.000Z",
+  "gated": false,
+  "downloads": 2540,
+  "likes": 70,
+  "tags": [
+    "sentence-transformers",
+    "onnx",
+    "safetensors",
+    "bidirectional_pplx_qwen3",
+    "feature-extraction",
+    "sentence-similarity",
+    "mteb",
+    "custom_code",
+    "multilingual",
+    "arxiv:2602.11151",
+    "license:mit",
+    "text-embeddings-inference",
+    "endpoints_compatible",
+    "region:us"
+  ],
+  "pipeline_tag": "feature-extraction",
+  "library_name": "sentence-transformers",
+  "cardData": {
+    "license": "mit",
+    "pipeline_tag": "feature-extraction",
+    "tags": [
+      "feature-extraction",
+      "sentence-similarity",
+      "mteb",
+      "sentence-transformers"
+    ],
+    "language": [
+      "multilingual"
+    ]
+  },
+  "safetensors": {
+    "parameters": {
+      "F32": 4022468096
+    },
+    "total": 4022468096
+  },
+  "config": {
+    "architectures": [
+      "PPLXQwen3Model"
+    ],
+    "auto_map": {
+      "AutoConfig": "configuration.PPLXQwen3Config",
+      "AutoModel": "modeling.PPLXQwen3Model"
+    },
+    "model_type": "bidirectional_pplx_qwen3",
+    "tokenizer_config": {
+      "bos_token": null,
+      "eos_token": "<|endoftext|>",
+      "mask_token": "\u00e2\u00bd\u0139",
+      "pad_token": "<|endoftext|>",
+      "sep_token": "<|endoftext|>",
+      "unk_token": null
+    }
+  },
+  "all_files": [
+    ".gitattributes",
+    "1_Pooling/config.json",
+    "README.md",
+    "added_tokens.json",
+    "assets/diag.png",
+    "assets/logo.svg",
+    "config.json",
+    "configuration.py",
+    "merges.txt",
+    "model.safetensors",
+    "modeling.py",
+    "modules.json",
+    "onnx/model.onnx",
+    "onnx/model.onnx_data",
+    "onnx/model.onnx_data_1",
+    "onnx/model.onnx_data_2",
+    "onnx/model.onnx_data_3",
+    "onnx/model.onnx_data_4",
+    "onnx/model.onnx_data_5",
+    "onnx/model.onnx_data_6",
+    "onnx/model.onnx_data_7",
+    "special_tokens_map.json",
+    "st_quantize.py",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "vocab.json"
+  ]
+}
