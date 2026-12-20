@@ -15,8 +15,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT / "src") not in sys.path:
-    sys.path.insert(0, str(ROOT / "src"))
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from konna_embed.config import KonnaConfig, get_config  # noqa: E402
 from konna_embed.data import load_records  # noqa: E402
@@ -34,7 +34,12 @@ from konna_embed.trainer import (  # noqa: E402
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--stage", required=True, choices=["s1", "s2", "s3"])
-    p.add_argument("--tier", default="bloom", choices=["seed", "bloom", "gold"])
+    p.add_argument(
+        "--tier",
+        default="bloom",
+        choices=["tiny", "seed", "bloom", "gold"],
+        help="preset model tier (tiny is useful for CPU smoke runs)",
+    )
     p.add_argument("--config-json", default=None, help="optional KonnaConfig JSON")
     p.add_argument("--tokenizer", required=True)
     p.add_argument("--data", required=True, nargs="+", help="training JSONL file(s)")
@@ -68,7 +73,11 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--bf16", choices=["0", "1"], default="1")
     p.add_argument("--grad-clip", type=float, default=1.0)
     p.add_argument("--seed", type=int, default=0)
-    p.add_argument("--device", default="auto")
+    p.add_argument(
+        "--device",
+        default="auto",
+        help="training device: auto, cpu, cuda or mps (default: auto)",
+    )
     p.add_argument("--log-every", type=int, default=10)
     p.add_argument("--save-every", type=int, default=1000)
     p.add_argument("--save-on-last", choices=["0", "1"], default="1")

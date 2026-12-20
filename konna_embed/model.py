@@ -103,18 +103,13 @@ def _autocast_active(device_type: str) -> bool:
             return bool(torch.is_autocast_enabled())
         probe = getattr(torch, "is_autocast_cpu_enabled", None)
         return bool(probe()) if probe is not None else False
-    except Exception:
-        return False
 
 
 def _autocast_off(device: torch.device):
     """Context disabling autocast so FP32 scans are not silently cast down."""
     if not _autocast_active(device.type):
         return contextlib.nullcontext()
-    try:
-        return torch.autocast(device_type=device.type, enabled=False)
-    except Exception:
-        return contextlib.nullcontext()
+    return torch.autocast(device_type=device.type, enabled=False)
 
 
 # ---------------------------------------------------------------- RoPE

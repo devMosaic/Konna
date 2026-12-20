@@ -17,7 +17,7 @@ to run.  Keep it updated as training results arrive.
 
 ## Phases completed
 
-1. **Core package** (`src/konna_embed/`)
+1. **Core package** (`konna_embed/`)
    - `config.py` — Seed/Bloom/Gold/Tiny tiers, validation, JSON (de)serialisation.
    - `tokenizer.py` — byte-level BPE (NFC, byte fallback, task tokens,
      incremental heap-based trainer, save/load with merge-table validation).
@@ -160,11 +160,17 @@ python scripts/verify_forward.py
 pytest -q
 ```
 
-## Full GPU training pipeline
+CPU training is also supported. Training, calibration, and evaluation accept
+`--device cpu`; `--device auto` (the default) falls back to CPU when no GPU is
+available. BF16 autocast is disabled on CPU, and the `tiny` tier can be used
+for fast local runs.
 
-Run from repo root (`PYTHONPATH=src` if not installed editable). Adjust paths,
-batch sizes/steps and teacher model ids. All scripts write human-readable
-intermediate artifacts as described above.
+## Full training pipeline
+
+Run from the repo root (install with `pip install -e ".[dev]"`, or run the
+scripts directly from the root). Use `--device cpu` for CPU runs, CUDA/MPS for
+full training. Adjust paths, batch sizes/steps and teacher model ids. All
+scripts write human-readable intermediate artifacts as described above.
 
 ```bash
 # 0. Smoke check + unit tests

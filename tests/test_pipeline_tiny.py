@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import os
 import subprocess
 import sys
 from pathlib import Path
@@ -21,7 +20,6 @@ def _run(args, cwd: Path) -> str:
         capture_output=True,
         text=True,
         timeout=300,
-        env=dict(os.environ),
     )
     if proc.returncode != 0:
         pytest.fail(
@@ -153,6 +151,8 @@ def test_tiny_end_to_end_pipeline(tmp_path):
         "--log-every",
         "1",
         "--require-teachers",
+        "--device",
+        "cpu",
     ]
     prev = None
     for stage, nneg in (("s1", "0"), ("s2", "1"), ("s3", "1")):
@@ -201,6 +201,8 @@ def test_tiny_end_to_end_pipeline(tmp_path):
             "2",
             "--max-length",
             "32",
+            "--device",
+            "cpu",
         ],
         tmp_path,
     )
@@ -225,6 +227,8 @@ def test_tiny_end_to_end_pipeline(tmp_path):
             "per-record",
             "--batch-size",
             "2",
+            "--device",
+            "cpu",
         ],
         tmp_path,
     )

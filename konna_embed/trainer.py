@@ -177,7 +177,8 @@ def resolve_stage_flags(config: TrainingConfig) -> StageFlags:
 
 # --------------------------------------------------------------- tensor utils
 def resolve_device(device: str = "auto") -> torch.device:
-    if device != "auto":
+    device = str(device).strip()
+    if device.lower() != "auto":
         return torch.device(device)
     if torch.cuda.is_available():
         return torch.device("cuda")
