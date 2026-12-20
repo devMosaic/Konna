@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import unicodedata
 from collections import Counter
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Any, Dict, Optional, Sequence, Tuple
 
 BOUNDARY = "\x02"
 _FNV_OFFSET = 2166136261
@@ -73,8 +73,8 @@ def hash_features_dense(
     texts: Sequence[str],
     hash_buckets: int = 131072,
     hash_seed: int = 0x4B4F4E4E,
-    device: Optional[object] = None,
-    dtype: Optional[object] = None,
+    device: Optional[Any] = None,
+    dtype: Optional[Any] = None,
 ):
     """Build a dense ``(B, hash_buckets)`` torch tensor of hash features."""
     import torch  # lazy: keep the non-torch path import-free

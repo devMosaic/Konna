@@ -1,9 +1,6 @@
 from __future__ import annotations
 
 import json
-import random
-
-import pytest
 
 from konna_embed.config import get_config
 from konna_embed.data import (

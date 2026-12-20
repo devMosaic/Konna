@@ -6,6 +6,7 @@ the binary header constants in §11.2 are derived from the same fields.
 from __future__ import annotations
 
 import math
+import struct
 from dataclasses import asdict, dataclass, replace
 from typing import Any, Dict, Tuple
 
@@ -33,6 +34,11 @@ MAX_TASK_TOKENS = 16
 FP16_SCALE_FLOOR = 2.0 ** -24
 
 
+def round_float16(value: float) -> float:
+    """Round ``value`` to the nearest IEEE-754 binary16 representable float."""
+    return float(struct.unpack("<e", struct.pack("<e", float(value)))[0])
+
+
 @dataclass
 class KonnaConfig:
     name: str = "bloom"
@@ -45,7 +51,7 @@ class KonnaConfig:
     rope_theta: float = 1_000_000.0
     attn_decay_init: float = 0.95
     dwconv_kernel: int = 7
-    rmsnorm_eps: float = 1e-6
+    rmsnorm_eps: float = 1e-6  # rounded to float16 in validate()
     hash_buckets: int = 131072
     hash_seed: int = 0x4B4F4E4E  # "KONN"
     colbert_dim: int = 128
@@ -104,6 +110,13 @@ class KonnaConfig:
             raise ValueError("rope_theta must be finite and positive")
         if not math.isfinite(self.rmsnorm_eps) or not (0.0 < self.rmsnorm_eps <= 65504.0):
             raise ValueError("rmsnorm_eps must be finite, positive and float16-representable")
+        # The .konna header stores rmsnorm_eps as float16; canonicalise the
+        # config value to that precision so trained and exported models use
+        # the exact same epsilon (required for bit-tight parity).
+        eps16 = round_float16(self.rmsnorm_eps)
+        if eps16 <= 0.0:
+            raise ValueError("rmsnorm_eps underflows float16")
+        self.rmsnorm_eps = eps16
         if not math.isfinite(self.step_gate_init):
             raise ValueError("step_gate_init must be finite")
         if not (0.0 <= self.dropout < 1.0):

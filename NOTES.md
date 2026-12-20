@@ -66,6 +66,9 @@ to run.  Keep it updated as training results arrive.
   hash_seed (u32), mrl_levels[5] (u32), weight_dtype (u8), reserved[3]`.
   - `file_size` is at byte offset **16** (not 24).
   - `reserved[0] = dwconv_kernel`; `reserved[1:3] = float16 rmsnorm_eps`;
+    `KonnaConfig.validate()` rounds `rmsnorm_eps` to the nearest float16 value
+    so training and the exported header use the exact same epsilon (the
+    default 1e-6 becomes 1.0132789611816406e-06);
     legacy zero eps/dwconv fallback to defaults, but invalid even dwconv or
     conflicting dtype flags are rejected.
   - `flags`: bit 0 `FLAG_INT8_WEIGHTS`, bit 1 `FLAG_INT4_GROUP128`, bit 2
@@ -95,7 +98,9 @@ to run.  Keep it updated as training results arrive.
 - **Quantisation scale parity:** all weight/vector scales are rounded through
   float16 before use and clamped to `FP16_SCALE_FLOOR = 2**-24`, so zero/tiny
   rows never divide by zero and training fake-quant dequantised weights match
-  export decode bit-tightly.
+  export decode bit-tightly. STE quantisers keep the soft branch parenthesised
+  as `hard + (soft - soft.detach())` so the forward value is exactly the hard
+  quantised value and no rounding drift leaks into parity checks.
 - **GLA scan:** chunked formulation (`scan_chunk_size = 64`) evaluates the
   within-chunk recurrence with a causal decay matmul and propagates chunk state
   with `gamma^L`; FP32 accumulation for FP16/BF16. `_scan_naive` retained for
@@ -106,7 +111,10 @@ to run.  Keep it updated as training results arrive.
   statistics + heap (deterministic tie-break).
 - **Training stages:** S0 skipped; S1 = distillation + MRL InfoNCE; S2 = adds
   sparse/ColBERT/self-KD/KoLeo/CE; S3 = S2 + output QAT + weight QAT (by
-  default). Stage flags are overridable for ablations.
+  default). Stage flags are overridable for ablations. `trainer.compute_batch_loss`
+  builds the loss through `losses.composite_loss` so there is one loss path;
+  S3 QAT consistency covers queries and the full document pool (positives +
+  hard negatives), matching DESIGN §9.5.
 - **Evaluation script default:** `--corpus-mode per-record` (each JSONL line's
   passages are that query's candidate corpus). `global` pools all passages and
   offsets qrels accordingly.

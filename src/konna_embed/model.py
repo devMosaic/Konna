@@ -93,15 +93,23 @@ class QATConv1d(nn.Conv1d):
         )
 
 
+def _autocast_active(device_type: str) -> bool:
+    """Return whether autocast is active for ``device_type`` (torch>=2.1)."""
+    try:
+        return bool(torch.is_autocast_enabled(device_type))
+    except TypeError:
+        # Older torch: no device_type argument; CPU has a separate probe.
+        if device_type == "cuda":
+            return bool(torch.is_autocast_enabled())
+        probe = getattr(torch, "is_autocast_cpu_enabled", None)
+        return bool(probe()) if probe is not None else False
+    except Exception:
+        return False
+
+
 def _autocast_off(device: torch.device):
     """Context disabling autocast so FP32 scans are not silently cast down."""
-    try:
-        active = bool(torch.is_autocast_enabled())
-        if hasattr(torch, "is_autocast_cpu_enabled"):
-            active = active or bool(torch.is_autocast_cpu_enabled())
-    except Exception:
-        active = False
-    if not active:
+    if not _autocast_active(device.type):
         return contextlib.nullcontext()
     try:
         return torch.autocast(device_type=device.type, enabled=False)
@@ -122,7 +130,6 @@ def build_rope_cache(
     Uses the rotate-half convention: the first and second halves of each head
     are rotated against each other.
     """
-    half = head_dim // 2
     exponents = (
         torch.arange(0, head_dim, 2, device=device, dtype=torch.float32) / head_dim
     )
@@ -200,7 +207,7 @@ class BidirectionalGLA(nn.Module):
         decay = float(config.attn_decay_init)
         raw_init = math.log(decay / (1.0 - decay))
         self.decay_raw = nn.Parameter(torch.full((self.n_heads,), raw_init))
-        self._rope_cache: Optional[Tuple[int, torch.device, torch.dtype, torch.Tensor, torch.Tensor]] = None
+        self._rope_cache: Optional[Tuple[int, torch.device, torch.Tensor, torch.Tensor]] = None
 
     def _get_rope(
         self, seq_len: int, device: torch.device
@@ -218,9 +225,9 @@ class BidirectionalGLA(nn.Module):
                 device=device,
                 dtype=torch.float32,
             )
-            self._rope_cache = (seq_len, device, torch.float32, cos, sin)
+            self._rope_cache = (seq_len, device, cos, sin)
             cache = self._rope_cache
-        return cache[3], cache[4]
+        return cache[2], cache[3]
 
     def _scan_naive(
         self,
@@ -494,8 +501,8 @@ class SparseHead(nn.Module):
                 f"expected {self.hash_buckets}"
             )
         hf = hash_feats.to(device=pooled.device, dtype=pooled.dtype)
-        bucket_weights = self.bucket_weights
-        w_lex = self.w_lex
+        bucket_weights: torch.Tensor = self.bucket_weights
+        w_lex: torch.Tensor = self.w_lex
         if self.weight_qat_mode != "none":
             # Sparse blobs are always INT8 with a per-vector float16 scale.
             bucket_weights = quantize_vector_int8_ste(bucket_weights)
@@ -559,7 +566,7 @@ class KonnaModel(nn.Module):
         self.weight_qat_mode = mode
         for module in self.modules():
             if hasattr(module, "weight_qat_mode"):
-                module.weight_qat_mode = mode
+                setattr(module, "weight_qat_mode", mode)
         if mode != "none":
             # `.konna` blob 6 is fixed INT8 regardless of the backbone dtype
             # (Gold uses INT4 for embedding/block weights only).  Keep training

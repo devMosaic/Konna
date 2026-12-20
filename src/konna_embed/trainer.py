@@ -23,15 +23,8 @@ from .data import PairRecord, encode_texts, task_tokens_for_sides
 from .distill import AlignmentMap, geometric_distillation_loss
 from .losses import (
     build_false_negative_mask,
-    ce_margin_loss,
-    koleo_loss,
+    composite_loss,
     l2norm,
-    maxsim_infonce_loss,
-    maxsim_scores,
-    mrl_infonce_loss,
-    qat_consistency_loss,
-    self_kd_loss,
-    sparse_infonce_loss,
 )
 from .model import KonnaModel
 
@@ -272,19 +265,15 @@ def make_torch_batch(
                 teacher_doc_rows.append(rec.teacher_negs[orig_idx])
             else:
                 teacher_doc_rows.append(None)
-            if (
-                rec.reranker_pos is not None
-                and orig_idx < len(rec.reranker_negs)
-                and rec.reranker_negs[orig_idx] is not None
-            ):
+            r_pos = rec.reranker_pos
+            r_neg = (
+                rec.reranker_negs[orig_idx]
+                if orig_idx < len(rec.reranker_negs)
+                else None
+            )
+            if r_pos is not None and r_neg is not None:
                 ce_pairs.append(
-                    (
-                        rec_idx,
-                        pos_doc_idx,
-                        doc_idx,
-                        float(rec.reranker_pos),
-                        float(rec.reranker_negs[orig_idx]),
-                    )
+                    (rec_idx, pos_doc_idx, doc_idx, float(r_pos), float(r_neg))
                 )
 
     q_batch = encode_texts(
@@ -432,84 +421,23 @@ def compute_batch_loss(
             teacher_sim, threshold=0.95, positive_indices=pos_idx
         )
 
-    terms: Dict[str, torch.Tensor] = {}
-    terms["mrl"] = mrl_infonce_loss(
-        q_dense_float,
-        d_dense_float,
-        tau=config.tau,
-        false_neg_mask=fn_mask,
-        positive_indices=pos_idx,
-    )
-    total = terms["mrl"]
-
-    # Sparse head loss over the full document pool (positives + hard negs).
+    # Sparse and ColBERT heads over the full document pool (positives + hard
+    # negatives).  self-KD is included by composite_loss when both are present.
     q_sparse = d_sparse = None
     if flags.use_sparse and q_out.sparse is not None and d_out.sparse is not None:
         q_sparse = q_out.sparse.float()
         d_sparse = d_out.sparse.float()
-        terms["sparse"] = sparse_infonce_loss(
-            q_sparse,
-            d_sparse,
-            tau=config.tau_sparse,
-            false_neg_mask=fn_mask,
-            positive_indices=pos_idx,
-        )
-        total = total + 0.5 * terms["sparse"]
 
-    # ColBERT + self-KD over the full document pool (positives + hard negs).
+    q_colbert = d_colbert = None
+    q_attn = d_attn = None
     if flags.use_colbert and q_out.colbert is not None and d_out.colbert is not None:
         q_colbert = q_out.colbert.float()
         d_colbert = d_out.colbert.float()
         q_attn = q["attention_mask"].bool()
         d_attn = d["attention_mask"].bool()
-        terms["colbert"] = maxsim_infonce_loss(
-            q_colbert,
-            d_colbert,
-            query_mask=q_attn,
-            doc_mask=d_attn,
-            tau_col=config.tau_colbert,
-            positive_indices=pos_idx,
-        )
-        total = total + 0.5 * terms["colbert"]
 
-        if flags.use_self_kd and q_sparse is not None and d_sparse is not None:
-            dense_scores = l2norm(q_dense_float[full_dim]) @ l2norm(
-                d_dense_float[full_dim]
-            ).transpose(0, 1)
-            sparse_scores = q_sparse @ d_sparse.transpose(0, 1)
-            colbert_scores = maxsim_scores(
-                q_colbert, d_colbert, q_attn, d_attn
-            )
-            terms["self_kd"] = self_kd_loss(
-                dense_scores,
-                sparse_scores,
-                colbert_scores,
-                temperature=(
-                    config.tau,
-                    config.tau_sparse,
-                    config.tau_colbert,
-                ),
-            )
-            total = total + 0.5 * terms["self_kd"]
-
-    # QAT consistency (S3): quantized dense slice vs float dense slice.
-    if flags.use_qat:
-        qat_loss = qat_consistency_loss(q_dense, q_dense_float) + qat_consistency_loss(
-            {k: v[pos_idx] for k, v in d_dense.items()},
-            {k: v[pos_idx] for k, v in d_dense_float.items()},
-        )
-        terms["qat"] = qat_loss
-        total = total + 1.0 * qat_loss
-
-    # KoLeo regularizer on pre-quantization dense vectors.
-    if flags.use_koleo:
-        koleo_input = torch.cat(
-            [q_dense_float[full_dim], d_dense_float[full_dim][pos_idx]], dim=0
-        )
-        terms["koleo"] = koleo_loss(koleo_input)
-        total = total + 0.1 * terms["koleo"]
-
-    # Cross-encoder margin loss from cached reranker logits.
+    # Cross-encoder margin inputs from cached reranker logits.
+    ce_kwargs: Dict[str, torch.Tensor] = {}
     if flags.use_ce and batch["ce_pairs"]:
         q_full = l2norm(q_dense_float[full_dim])
         d_full = l2norm(d_dense_float[full_dim])
@@ -522,18 +450,45 @@ def compute_batch_loss(
             cos_neg_list.append((q_full[q_i] * d_full[neg_i]).sum())
             r_pos_list.append(r_pos)
             r_neg_list.append(r_neg)
-        cos_pos_t = torch.stack(cos_pos_list)
-        cos_neg_t = torch.stack(cos_neg_list)
-        r_pos_t = torch.tensor(r_pos_list, device=device, dtype=torch.float32)
-        r_neg_t = torch.tensor(r_neg_list, device=device, dtype=torch.float32)
-        terms["ce"] = ce_margin_loss(
-            cos_pos_t,
-            cos_neg_t,
-            r_pos=r_pos_t,
-            r_neg=r_neg_t,
-            margin=config.ce_margin,
+        ce_kwargs = {
+            "cos_pos": torch.stack(cos_pos_list),
+            "cos_neg": torch.stack(cos_neg_list),
+            "r_pos": torch.tensor(r_pos_list, device=device, dtype=torch.float32),
+            "r_neg": torch.tensor(r_neg_list, device=device, dtype=torch.float32),
+        }
+
+    koleo_embeddings = None
+    if flags.use_koleo:
+        koleo_embeddings = torch.cat(
+            [q_dense_float[full_dim], d_dense_float[full_dim][pos_idx]], dim=0
         )
-        total = total + 1.0 * terms["ce"]
+
+    # Single loss path shared with the library (losses.composite_loss).
+    use_qat = bool(flags.use_qat)
+    terms = composite_loss(
+        q_dense_float,
+        d_dense_float,
+        q_qat=q_dense if use_qat else None,
+        d_qat=d_dense if use_qat else None,
+        q_ref=q_dense_float if use_qat else None,
+        d_ref=d_dense_float if use_qat else None,
+        use_koleo=flags.use_koleo,
+        koleo_embeddings=koleo_embeddings,
+        sparse_q=q_sparse,
+        sparse_d=d_sparse,
+        colbert_q=q_colbert,
+        colbert_d=d_colbert,
+        query_mask=q_attn,
+        doc_mask=d_attn,
+        false_neg_mask=fn_mask,
+        positive_indices=pos_idx,
+        tau=config.tau,
+        tau_sparse=config.tau_sparse,
+        tau_col=config.tau_colbert,
+        ce_margin=config.ce_margin,
+        **ce_kwargs,
+    )
+    total = terms["total"]
 
     # Geometric distillation (S1+ when positive-pair teacher vectors exist).
     distill_skipped = False
@@ -561,7 +516,9 @@ def compute_batch_loss(
     if not torch.isfinite(total):
         raise FloatingPointError("non-finite training loss")
 
-    stats = {k: float(v.detach().cpu()) for k, v in terms.items()}
+    stats = {
+        k: float(v.detach().cpu()) for k, v in terms.items() if k != "total"
+    }
     stats["total"] = float(total.detach().cpu())
     stats["distill_skipped"] = float(distill_skipped)
     return total, stats

@@ -37,12 +37,12 @@ from .config import (
     EOS_ID,
     FIRST_MERGE_ID,
     FP16_SCALE_FLOOR,
-    MAX_TASK_TOKENS,
     PAD_ID,
     TASK_TOKEN_IDS,
     TASK_TOKENS,
     UNK_ID,
     KonnaConfig,
+    round_float16,
 )
 from .tokenizer import ByteBPETokenizer
 
@@ -330,7 +330,7 @@ class KonnaHeader:
             raise ValueError("invalid rmsnorm_eps encoding in header") from exc
         if rmsnorm_eps == 0.0:
             # Legacy zeroed reserved bytes -> documented default.
-            rmsnorm_eps = 1e-6
+            rmsnorm_eps = round_float16(1e-6)
         if not math.isfinite(rmsnorm_eps) or rmsnorm_eps <= 0.0:
             raise ValueError("invalid rmsnorm_eps in header")
         header = cls(
@@ -551,7 +551,7 @@ def vector_int8_payload_size(n: int) -> int:
 def decode_vector_int8(data: bytes, offset: int, n: int):
     torch = _require_torch()
     size = vector_int8_payload_size(n)
-    if offset + size > len(data):
+    if offset < 0 or offset + size > len(data):
         raise ValueError("truncated vector payload in .konna blob")
     q = bytes_to_tensor(data[offset : offset + n], torch.int8, (n,))
     scale = bytes_to_tensor(

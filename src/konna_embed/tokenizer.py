@@ -105,8 +105,8 @@ class ByteBPETokenizer:
             return ids
         while len(ids) >= 2:
             best_pair: Optional[Tuple[int, int]] = None
-            best_rank = None
-            best_new_id = None
+            best_rank: Optional[int] = None
+            best_new_id: Optional[int] = None
             for i in range(len(ids) - 1):
                 pair = (ids[i], ids[i + 1])
                 found = self._pair_to_merge.get(pair)
@@ -117,7 +117,7 @@ class ByteBPETokenizer:
                     best_rank = rank
                     best_pair = pair
                     best_new_id = new_id
-            if best_pair is None:
+            if best_pair is None or best_new_id is None:
                 break
             a, b = best_pair
             new_id = best_new_id
@@ -148,12 +148,12 @@ class ByteBPETokenizer:
             ids.extend(self._bpe_chunk(chunk.encode("utf-8")))
         return ids
 
-    def decode_bytes(self, ids: Iterable[int], skip_special_tokens: bool = True) -> bytes:
+    def decode_bytes(self, ids: Iterable[int]) -> bytes:
         parts: List[bytes] = []
         for token_id in ids:
             token_id = int(token_id)
             if token_id in _SPECIAL_IDS:
-                # Specials have no byte representation; skipped in either mode.
+                # Specials have no byte representation; always skipped.
                 continue
             token_bytes = self._id_to_bytes.get(token_id)
             if token_bytes is None:
@@ -163,8 +163,8 @@ class ByteBPETokenizer:
                 parts.append(token_bytes)
         return b"".join(parts)
 
-    def decode(self, ids: Iterable[int], skip_special_tokens: bool = True) -> str:
-        raw = self.decode_bytes(ids, skip_special_tokens=skip_special_tokens)
+    def decode(self, ids: Iterable[int]) -> str:
+        raw = self.decode_bytes(ids)
         return raw.decode("utf-8", errors="replace")
 
     def encode_batch_tasks(

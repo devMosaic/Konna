@@ -1,12 +1,11 @@
 """QAT calibration utilities (DESIGN.md §9.7)."""
 from __future__ import annotations
 
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence
 
 import torch
 import torch.nn.functional as F
 
-from .qat import quantize_binary_ste, quantize_int8_ste
 
 
 @torch.no_grad()

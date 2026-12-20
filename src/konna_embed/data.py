@@ -262,6 +262,8 @@ def filter_contamination(
 ) -> List[PairRecord]:
     """Drop records whose query or positive exactly/nearly matches eval text."""
     eval_texts = list(eval_texts)
+    if not eval_texts:
+        return list(records)
     exact = {normalize_for_dedup(t) for t in eval_texts}
     hasher = MinHasher(num_hashes=num_hashes, shingle_size=shingle_size)
     eval_sigs = [hasher.signature(t) for t in eval_texts]

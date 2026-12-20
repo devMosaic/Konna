@@ -35,9 +35,11 @@ PyTorch; run `scripts/verify_forward.py` and `pytest` on the GPU machine first (
 ## Quick check (on the GPU machine)
 
 ```bash
-pip install -e ".[dev]"     # or PYTHONPATH=src with torch>=2.1 + pytest
+pip install -e ".[dev]"     # or PYTHONPATH=src with torch>=2.1, pytest, ruff, mypy
 python scripts/verify_forward.py
-pytest -q
+pytest -q                   # add -m "not slow" to skip the end-to-end pipeline test
+ruff check src scripts tests
+mypy
 ```
 
 ## Resolved design points

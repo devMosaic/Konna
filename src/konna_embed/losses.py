@@ -189,8 +189,10 @@ def self_kd_loss(
         if len(temperature) != 3:
             raise ValueError("temperature sequence must have 3 entries")
         temps = [float(t) for t in temperature]
-    else:
+    elif isinstance(temperature, (int, float)):
         temps = [float(temperature)] * 3
+    else:
+        raise ValueError("temperature must be a number or a 3-entry sequence")
     if any(t <= 0 for t in temps):
         raise ValueError("temperatures must be positive")
     probs = []
@@ -279,6 +281,8 @@ def composite_loss(
     d_qat: Optional[Dict[int, torch.Tensor]] = None,
     q_ref: Optional[Dict[int, torch.Tensor]] = None,
     d_ref: Optional[Dict[int, torch.Tensor]] = None,
+    use_koleo: bool = True,
+    koleo_embeddings: Optional[torch.Tensor] = None,
     sparse_q: Optional[torch.Tensor] = None,
     sparse_d: Optional[torch.Tensor] = None,
     colbert_q: Optional[torch.Tensor] = None,
@@ -359,9 +363,12 @@ def composite_loss(
         )
         total = total + 0.5 * terms["self_kd"]
 
-    koleo_width = max(set(q_slices.keys()) & set(d_slices.keys()))
-    terms["koleo"] = koleo_loss(q_slices[koleo_width])
-    total = total + 0.1 * terms["koleo"]
+    if use_koleo:
+        if koleo_embeddings is None:
+            koleo_width = max(set(q_slices.keys()) & set(d_slices.keys()))
+            koleo_embeddings = q_slices[koleo_width]
+        terms["koleo"] = koleo_loss(koleo_embeddings)
+        total = total + 0.1 * terms["koleo"]
 
     if cos_pos is not None and cos_neg is not None:
         terms["ce"] = ce_margin_loss(

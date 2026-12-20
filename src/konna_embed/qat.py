@@ -5,7 +5,6 @@ soft ``tanh`` branch via the straight-through estimator (STE).
 """
 from __future__ import annotations
 
-from typing import Dict, Tuple
 
 import torch
 
@@ -17,7 +16,7 @@ def quantize_int8_ste(z: torch.Tensor, alpha: torch.Tensor) -> torch.Tensor:
     a = alpha.clamp_min(1e-6)
     soft = torch.tanh(z / a) * 127.0
     hard = torch.clamp(torch.round(soft.detach()), -127.0, 127.0)
-    return hard + soft - soft.detach()
+    return hard + (soft - soft.detach())
 
 
 def quantize_binary_ste(z: torch.Tensor, alpha: torch.Tensor) -> torch.Tensor:
@@ -86,7 +85,7 @@ def _ste_quantize_scaled(
     scaled: torch.Tensor, qmin: int, qmax: int
 ) -> torch.Tensor:
     hard = torch.clamp(torch.round(scaled.detach()), qmin, qmax)
-    return hard + scaled - scaled.detach()
+    return hard + (scaled - scaled.detach())
 
 
 def quantize_weight_int8_ste(weight: torch.Tensor) -> torch.Tensor:

@@ -300,7 +300,7 @@ See §9.5 for full formulas. Summary: MRL-masked InfoNCE + QAT loss + sparse lex
 | `MRL dims` | 640, 320, 160, 80, 32 |
 | `QAT mode` | INT8 STE-tanh (default), INT4 group128 (Gold), binary (optional) |
 | `precision train` | BF16 (never FP16 — anti-goal #6) |
-| `norm` | RMSNorm, eps 1e-6 |
+| `norm` | RMSNorm, eps 1e-6 (rounded to float16 in config/header: 1.0133e-6) |
 | `pooling` | masked mean |
 | `fusion weights` | 0.5 dense / 0.2 sparse / 0.3 ColBERT |
 | `task tokens` | ≤16 |
@@ -525,6 +525,10 @@ struct NembHeader {
     uint8   reserved[3];
 };
 ```
+
+`reserved[0]` stores `dwconv_kernel`; `reserved[1:3]` stores `rmsnorm_eps` as float16.
+Config validation rounds `rmsnorm_eps` to float16 so training and export agree
+(`1e-6` becomes `1.0132789611816406e-06`).
 
 **Blob layout (in order):**
 

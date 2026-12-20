@@ -5,7 +5,7 @@ import struct
 import pytest
 import torch
 
-from konna_embed.config import get_config
+from konna_embed.config import KonnaConfig, get_config
 from konna_embed.format import (
     ALIGNMENT,
     FLAG_BINARY_VEC,
@@ -23,6 +23,7 @@ from konna_embed.format import (
     write_konna,
 )
 from konna_embed.model import KonnaModel
+from konna_embed.qat import quantize_weight_ste
 from konna_embed.tokenizer import ByteBPETokenizer
 
 
@@ -224,3 +225,24 @@ def test_truncated_file_rejected(tmp_path):
     bad.write_bytes(data[:-5])
     with pytest.raises(ValueError):
         load_konna(bad)
+
+
+def test_config_eps_survives_header_roundtrip():
+    raw_cfg = KonnaConfig(rmsnorm_eps=1e-6).validate()
+    for cfg in (get_config("bloom"), raw_cfg):
+        header = KonnaHeader.from_config(cfg)
+        unpacked = KonnaHeader.unpack(header.pack())
+        assert unpacked.rmsnorm_eps == cfg.rmsnorm_eps
+        assert unpacked.to_konna_config().rmsnorm_eps == cfg.rmsnorm_eps
+
+
+def test_weight_qat_matches_export_decode_exactly():
+    torch.manual_seed(0)
+    w = torch.randn(5, 260)
+    w[1] = 0.0  # zero row exercises the float16 scale floor
+    for dtype in ("int8", "int4_group128"):
+        payload = encode_matrix(w, dtype)
+        decoded, end = decode_matrix(payload, 0, 5, 260, dtype)
+        assert end == len(payload)
+        qat = quantize_weight_ste(w, dtype)
+        assert torch.equal(qat, decoded)

@@ -6,7 +6,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Dict, List, Set
+from typing import Dict, List, Set, Tuple
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
@@ -16,7 +16,11 @@ import torch  # noqa: E402
 
 from konna_embed.config import KonnaConfig  # noqa: E402
 from konna_embed.data import iter_jsonl  # noqa: E402
-from konna_embed.evaluate import evaluate_model_retrieval  # noqa: E402
+from konna_embed.evaluate import (  # noqa: E402
+    encode_dense,
+    evaluate_model_retrieval,
+    evaluate_ranking,
+)
 from konna_embed.model import KonnaModel  # noqa: E402
 from konna_embed.tokenizer import ByteBPETokenizer  # noqa: E402
 
@@ -120,31 +124,52 @@ def main() -> None:
         )
     else:
         # Each JSONL line carries the candidate corpus for its own query, so
-        # passages from other lines must not act as distractors.
-        totals: Dict[str, Dict[str, float]] = {}
-        n = 0
-        for query, passages, local_qrels in records:
-            res = evaluate_model_retrieval(
+        # passages from other lines must not act as distractors.  Encode all
+        # queries and passages in batches, then score each record separately.
+        queries = [query for query, _passages, _qrels in records]
+        all_passages: List[str] = []
+        spans: List[Tuple[int, int]] = []
+        for _query, passages, _qrels in records:
+            start = len(all_passages)
+            all_passages.extend(passages)
+            spans.append((start, len(all_passages)))
+        n = len(records)
+        results = {}
+        for mode in modes:
+            q_vecs = encode_dense(
                 model,
                 tokenizer,
-                [query],
-                passages,
-                [local_qrels],
-                topk=topk,
+                queries,
+                task="query",
                 batch_size=args.batch_size,
+                qat_mode=mode,
                 dim=args.dim,
-                qat_modes=modes,
                 device=device,
             )
-            for mode, metrics in res.items():
-                bucket = totals.setdefault(mode, {})
-                for key, value in metrics.items():
+            d_vecs = encode_dense(
+                model,
+                tokenizer,
+                all_passages,
+                task="document",
+                batch_size=args.batch_size,
+                qat_mode=mode,
+                dim=args.dim,
+                device=device,
+            )
+            bucket: Dict[str, float] = {}
+            for idx, (_query, _passages, local_qrels) in enumerate(records):
+                start, end = spans[idx]
+                res = evaluate_ranking(
+                    q_vecs[idx : idx + 1],
+                    d_vecs[start:end],
+                    [local_qrels],
+                    topk=topk,
+                )
+                for key, value in res.items():
                     bucket[key] = bucket.get(key, 0.0) + float(value)
-            n += 1
-        results = {
-            mode: {key: value / n for key, value in metrics.items()}
-            for mode, metrics in totals.items()
-        }
+            results[mode] = {
+                key: value / n for key, value in bucket.items()
+            }
         results["_summary"] = {"queries": float(n)}
     print(json.dumps(results, indent=2))
 

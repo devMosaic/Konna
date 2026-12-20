@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import math
-from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
+from typing import Dict, List, Optional, Sequence, Set
 
 import torch
 import torch.nn.functional as F
@@ -95,15 +95,15 @@ def evaluate_ranking(
     precomputed_scores: Optional[torch.Tensor] = None,
 ) -> Dict[str, float]:
     """Compute retrieval metrics from query/doc embeddings and per-query qrels."""
+    if not topk or any(int(k) <= 0 for k in topk):
+        raise ValueError("topk must be a non-empty sequence of positive ints")
+    topk = tuple(int(k) for k in topk)
     if precomputed_scores is None:
         q = l2_normalize_rows(query_vecs)
         d = l2_normalize_rows(doc_vecs)
         scores = q @ d.transpose(0, 1)
     else:
         scores = precomputed_scores
-    if not topk or any(int(k) <= 0 for k in topk):
-        raise ValueError("topk must be a non-empty sequence of positive ints")
-    topk = tuple(int(k) for k in topk)
     scores = scores.detach().cpu()
     if scores.dim() != 2:
         raise ValueError("precomputed/query-doc scores must be a 2-D matrix")
