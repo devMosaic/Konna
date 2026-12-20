@@ -21,13 +21,20 @@ def quantize_int8_ste(z: torch.Tensor, alpha: torch.Tensor) -> torch.Tensor:
 
 
 def quantize_binary_ste(z: torch.Tensor, alpha: torch.Tensor) -> torch.Tensor:
-    """Binary sign(tanh(z / alpha)) in {-1, +1} with STE."""
+    """Binary sign(tanh(z / alpha)) in {-1, +1} with STE.
+
+    The forward value is *exactly* ±1 (the straight-through term ``soft -
+    soft.detach()`` cancels numerically), while gradients still flow through
+    the soft ``tanh`` branch.  Materialising the hard value with ``where``
+    avoids FP rounding drift (e.g. 0.99999994) that would otherwise leak into
+    downstream pack/round-trip checks.
+    """
     a = alpha.clamp_min(1e-6)
     soft = torch.tanh(z / a)
     hard = torch.where(
         soft.detach() >= 0, torch.ones_like(soft), -torch.ones_like(soft)
     )
-    return hard + soft - soft.detach()
+    return hard + (soft - soft.detach())
 
 
 def pack_binary(binary: torch.Tensor) -> torch.Tensor:

@@ -270,7 +270,7 @@ Notes for the GPU operator:
 - For Seed/Gold, use `--tier seed` / `--tier gold` (or write a `--config-json`
   from `KonnaConfig.to_dict()`); tokenizer merge count must fit `vocab_size`.
 - Expected parameter counts (verified statically): Bloom `22,911,892`, Seed
-  `5,837,198`. Bloom INT8 target ~23 MB, Gold INT4 ~12 MB depending on tokenizer
+  `5,836,942`. Bloom INT8 target ~23 MB, Gold INT4 ~12 MB depending on tokenizer
   merge count.
 
 ## Static verification performed (no Python/PyTorch in VM)

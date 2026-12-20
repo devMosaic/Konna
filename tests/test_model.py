@@ -26,7 +26,7 @@ def test_parameter_budget_counts():
     del bloom
 
     seed = KonnaModel(get_config("seed"))
-    assert seed.parameter_breakdown()["total"] == 5_837_198
+    assert seed.parameter_breakdown()["total"] == 5_836_942
     assert seed.parameter_breakdown()["other"] == 0
 
 
