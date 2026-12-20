@@ -361,13 +361,14 @@ class BidirectionalGLA(nn.Module):
         bsz, seq_len, dim = u.shape
         qkv_beta = self.qkv_beta(u)
         q, k, v, beta = qkv_beta.chunk(4, dim=-1)
-        beta = torch.sigmoid(beta)
 
         nh, hd = self.n_heads, self.head_dim
         q = q.view(bsz, seq_len, nh, hd).transpose(1, 2)
         k = k.view(bsz, seq_len, nh, hd).transpose(1, 2)
         v = v.view(bsz, seq_len, nh, hd).transpose(1, 2)
-        beta = beta.view(bsz, seq_len, nh).transpose(1, 2)  # B,H,T
+        # Per-head gating: reduce the per-dim beta logits to one scalar per
+        # head before the sigmoid (B,T,D) -> (B,H,T).
+        beta = beta.view(bsz, seq_len, nh, hd).mean(dim=-1).sigmoid().transpose(1, 2)
 
         cos, sin = self._get_rope(seq_len, u.device)
         q = apply_rope(q, cos, sin)

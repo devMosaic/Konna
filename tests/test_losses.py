@@ -116,9 +116,16 @@ def test_pooled_positive_indices_and_maxsim_sum_semantics():
 def test_self_kd_koleo_ce_margin():
     torch.manual_seed(0)
     s = torch.randn(4, 4)
+    # Identical heads at identical temperatures -> ensemble equals each head,
+    # so every KL term (and the total) must be exactly zero.
     zero_kd = self_kd_loss(s, s, s)
     assert abs(float(zero_kd)) < 1e-5
-    assert abs(float(self_kd_loss(s, s, s, temperature=(0.02, 0.02, 0.05)))) < 1e-5
+    same_temps = self_kd_loss(s, s, s, temperature=(0.02, 0.02, 0.02))
+    assert abs(float(same_temps)) < 1e-5
+    # Mismatched temperatures sharpen one head's softmax relative to the
+    # ensemble, so the KL divergence is positive but still finite/non-negative.
+    mixed = self_kd_loss(s, s, s, temperature=(0.02, 0.02, 0.05))
+    assert float(mixed) > 0.0 and torch.isfinite(mixed)
     other = self_kd_loss(s, torch.randn(4, 4), torch.randn(4, 4))
     assert float(other) >= 0.0 and torch.isfinite(other)
 
